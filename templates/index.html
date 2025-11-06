@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat em Tempo Real</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="chat-container">
+        <h1>Chat em Tempo Real</h1>
+        
+        <!-- messagesDiv -->
+        <div id="messages" class="messages">            
+        </div>
+                
+        <form id="form" action="">
+            <div class="input-area">
+                <input id="input" type="text" autocomplete="off" placeholder="Digite sua mensagem..." />
+                <button type="submit">Enviar</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/3.0.4/socket.io.js"></script>
+    <script>
+        var socket = io.connect('{{ host }}');
+
+        socket.on('message', function(msg) {
+            var messagesDiv = document.getElementById('messages');
+            var messageDiv = document.createElement('div');
+            messageDiv.className = 'message other-message';
+            messageDiv.appendChild(document.createTextNode(msg));
+            messagesDiv.appendChild(messageDiv);
+                        
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        });
+
+        document.getElementById('form').onsubmit = function(e) {
+            e.preventDefault();
+            var input = document.getElementById('input');
+            var message = input.value.trim();
+            
+            if (message) {
+                socket.emit('message', message);
+                input.value = '';
+            }            
+            return false;
+        };
+    </script>
+</body>
+</html>
